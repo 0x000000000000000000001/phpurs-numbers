@@ -10,12 +10,40 @@ $isFinite = function ($n) {
     return is_finite($n);
 };
 
+if (!\function_exists(__NAMESPACE__ . '\\phpurs_number_from_string')) {
+    function phpurs_number_from_string(string $str): \Data\Maybe\Data_Maybe_Just|\Data\Maybe\Data_Maybe_Nothing
+    {
+        if (\is_numeric($str)) {
+            $num = (float) $str;
+            return \is_finite($num)
+                ? new \Data\Maybe\Data_Maybe_Just($num)
+                : \Data\Maybe\Data_Maybe_Nothing::$instance;
+        }
+        if (\preg_match('/^[+-]?(?:(?:\d+\.?\d*)|(?:\.\d+))(?:[eE][+-]?\d+)?/', \trim($str), $matches)) {
+            $num = (float) $matches[0];
+            if (\is_finite($num)) {
+                return new \Data\Maybe\Data_Maybe_Just($num);
+            }
+        }
+        return \Data\Maybe\Data_Maybe_Nothing::$instance;
+    }
+}
+
 $fromStringImpl = function ($str, $isFinite, $just, $nothing) {
-    // JS parseFloat behavior: parse leading float
-    if (preg_match('/^[+-]?(?:(?:\d+\.?\d*)|(?:\.\d+))(?:[eE][+-]?\d+)?/', trim($str), $matches)) {
-        $num = floatval($matches[0]);
-        if ($isFinite($num)) {
-            return $just($num);
+    $stdFinite = $isFinite === ($GLOBALS['Data_Number_isFinite'] ?? null);
+    $stdJust = $just === ($GLOBALS['Data_Maybe_Just'] ?? null)
+        && \class_exists(\Data\Maybe\Data_Maybe_Just::class, false);
+    if (\is_numeric($str)) {
+        $num = (float) $str;
+        if ($stdFinite ? \is_finite($num) : $isFinite($num)) {
+            return $stdJust ? new \Data\Maybe\Data_Maybe_Just($num) : $just($num);
+        }
+        return $nothing;
+    }
+    if (\preg_match('/^[+-]?(?:(?:\d+\.?\d*)|(?:\.\d+))(?:[eE][+-]?\d+)?/', \trim($str), $matches)) {
+        $num = (float) $matches[0];
+        if ($stdFinite ? \is_finite($num) : $isFinite($num)) {
+            return $stdJust ? new \Data\Maybe\Data_Maybe_Just($num) : $just($num);
         }
     }
     return $nothing;
