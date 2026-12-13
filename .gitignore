@@ -1,13 +1,6 @@
-/bower_components/
-/node_modules/
-/.pulp-cache/
-output/
-output.bak/
+/output/
+/.spago/
 /.purmeta/
-/.psci*
-/src/.webpack.js
+/spago.lock
+/vendor/
 .DS_Store
-.spago
-output
-output.bak
-.psc-ide-port
