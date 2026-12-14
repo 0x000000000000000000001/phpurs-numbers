@@ -1,23 +1,30 @@
 <?php
+declare(strict_types=1);
 
-$toPrecisionNative = function ($d, $num) {
-    return sprintf("%.{$d}g", $num);
-};
+namespace Data\Number\Format;
 
-$toFixedNative = function ($d, $num) {
-    return sprintf("%.{$d}F", $num);
-};
+function toPrecisionNative(int $d, float $num): string
+{
+    return \sprintf("%.{$d}g", $num);
+}
 
-$toExponentialNative = function ($d, $num) {
-    return sprintf("%.{$d}e", $num);
-};
+function toFixedNative(int $d, float $num): string
+{
+    return \sprintf("%.{$d}F", $num);
+}
 
-$toString = function ($num) {
-    return strval($num);
-};
+function toExponentialNative(int $d, float $num): string
+{
+    return \sprintf("%.{$d}e", $num);
+}
 
-$exports['toPrecisionNative'] = $toPrecisionNative;
-$exports['toFixedNative'] = $toFixedNative;
-$exports['toExponentialNative'] = $toExponentialNative;
-$exports['toString'] = $toString;
-return $exports;
+function toString(float $num): string
+{
+    if (\is_nan($num)) {
+        return 'NaN';
+    }
+    if (\is_infinite($num)) {
+        return $num > 0 ? 'Infinity' : '-Infinity';
+    }
+    return (string) $num;
+}
